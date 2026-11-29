@@ -32,6 +32,8 @@ int main(void)
     SysTick_Init();
     LED_Init();
     ADC_Init();
+    ADC_NVIC_Init();
+    ADC_Watchdog_Init();
     Button_Init();
     Buzzer_Init();
     Fan_Init();

@@ -32,3 +32,13 @@ uint32_t SysTick_Millis(void)
 {
     return milliseconds;
 }
+
+// Move TIM6 here possinly?
+// Look over APB/AHB prescalers so no interrupt requests go missing
+// Higher priority ISR will delay low priority ISR
+
+/*
+Optional: Possible SySTick debug features: 
+- timestamping of events (ADC conversion, button hold time?)
+- latency
+*/

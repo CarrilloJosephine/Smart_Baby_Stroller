@@ -13,7 +13,7 @@ void ADC_Init(void);
 void ADC_NVIC_Init();
 
 // Initialize ADC watchdog timer
-void ADC_Watchdog_Init();
+void ADC_Watchdog_Init ();
 
 // Read the ADC value from a sensor
 uint16_t ADC_Read(uint8_t sensor);

@@ -2,13 +2,18 @@
 
 #include "temperature.h"
 
+// Calculate ADC value based on output voltage (assuming 12 bit ADC resolution)
+float ADC_Value(float V_out, float V_Ref){
+    V_Ref = 3.3f;
+    float ADC_val = (V_out/V_Ref)*4095;
+    return ADC_val;
+}
 
 //Calculate temperature based of input voltage
-
-long int Calculate_Temp(int V_out){
+float Calculate_Temp(float V_out){
     /* In order to figure out the temperature average, the voltage has to be sampled from every ADC register*/
     /* Formula for TMP36 reading temperature (C) in relation voltage output (V): */
-    long int temp = (V_out/0.01)- 0.05;
+    long int temp = (V_out- 0.5f)* 100.0f;
     return temp;                            // T= temperature in Celsius
 }
 

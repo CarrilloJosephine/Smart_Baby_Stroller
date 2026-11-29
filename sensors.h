@@ -3,14 +3,12 @@
 #define V_OUT_H
 #define V_REF_H
 
-
-// Calculate ADC output based off output voltage with reference
-float ADC_Value( int V_out, int V_Ref);
-/* Formula for ADC register value given a voltage output (V)
-    ADC_val = (V_out/V_ref)*4095
-        V_out --> refer to TMP36 formula
-        V_ref --> reference voltage (+3.3V, +5V from STM32 board)
-*/
+// FSR 402 force sensor variables
+// Force sensor range between 0.2 - 20N
+// up to 10M actuations / cycles (based on 4Hz sampling)
+#define F_ACTUATION_H
+#define HYSTERESIS_H
+#define DRIFT_H         // drift over time = <5% log_10(time)
 
 #endif
 
