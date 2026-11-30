@@ -10,5 +10,23 @@
 #define HYSTERESIS_H
 #define DRIFT_H         // drift over time = <5% log_10(time)
 
+// Checks whether the sensors are receiving input -> goes to low power mode
+void Sensor_Status();
+
+// Read force sensor
+void Force_Sensor_Read();
+
+// Read moisture sensor
+void Moisture_Sensor_Read();
+
+// Detect force and moisture sensor fault
+void Sensor_Fault();
+
+// Timer function to periodically check sensor status here <--
+
+// Calculate applied force
+void Calculate_Force();
+
+
 #endif
 

@@ -16,24 +16,31 @@ int AWD_high_threshold = 969;
 // Initialize ADC1 and the temperature sensor pins
 void ADC_Init(void)
 {
-    // Enable GPIOA and ADC clocks
-    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+    // Enable GPIOA, GPIOB, GPIOC and ADC clocks
+    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | 
+                    RCC_AHB2ENR_GPIOBEN | 
+                    RCC_AHB2ENR_GPIOCEN;
     RCC->AHB2ENR |= RCC_AHB2ENR_ADCEN;
 
-    // PA0, PA1, PA4 as analog inputs
-    GPIOA->MODER |= (3U << 0);
-    GPIOA->MODER |= (3U << 2);
-    GPIOA->MODER |= (3U << 8);
+    // PA0, PA1, PA4, PB0, PC0, PC1, PC2, PC3, PC4 as analog inputs
+    GPIOA->MODER |= (3U << 0 | 3U << 2 | 3U << 8);
+    GPIOB->MODER |= (3U << 0) ;
+    GPIOC->MODER |= (3U << 0 | 3U << 2 | 
+                    3U << 4 | 3U << 6 | 3U < 8) ;
 
-    // Disable pull-up and pull-down resistors
+    // Disable pull-up and pull-down resistors for all pins listed above
     GPIOA->PUPDR &= ~((3U << 0) |
                       (3U << 2) |
                       (3U << 8));
+    GPIOB->PUPDR &= ~(3U << 0);
+    GPIOC->PUPDR &= ~(3U << 0 | 3U << 2 | 
+                    3U << 4 | 3U << 6 | 3U < 8);
 
-    // Connect analog pins to ADC
-    GPIOA->ASCR |= (1U << 0) |
-                   (1U << 1) |
-                   (1U << 4);
+    // Connect all analog pins to ADC
+    GPIOA->ASCR |= (1U << 0 | 1U << 1 | 1U << 4);
+    GPIOB->ASCR |= (1U << 0 );
+    GPIOC->ASCR |= (1U << 0 | 1U << 1 | 1U << 2|
+                     1U << 3 | 1U << 4);
 
     // Select ADC clock
     ADC123_COMMON->CCR &= ~ADC_CCR_CKMODE;
@@ -82,17 +89,10 @@ void ADC_Init(void)
 // Set priority for ADC1, ADC2, and ADC3
 void ADC_NVIC_Init(){
 
-    // Set ADC1 & 2 to be higher priority
-    // Possibly allocate temperature and water level sensors to ADC1_2)
-    NVIC_SetPriority(ADC1_2_IRQn,1);
-    NVIC_SetPriority(ADC3_IRQn, 3);
-
-    // Enable interrupt lines for ADCs
+    // Set ADc1/2 Priority and enable interrupt lines for ADC1 and TIM6
+    NVIC_SetPriority(ADC1_2_IRQn,2);
     NVIC_EnableIRQ(ADC1_2_IRQn);
-    NVIC_EnableIRQ(ADC3_IRQn);
-
-    //Enable interrupt line for TIM6 -> periodicly checking your ADC of choice
-    // NVIC_EnableIRQ(TIM6_IRQn, #);
+    NVIC_EnableIRQ(TIM6_IRQn);
 }
 
 // Read one temperature sensor
@@ -145,18 +145,23 @@ void ADC1_IRQHandler(void){
         uint16_t curr_val = (uint16_t)ADC1->DR;
 
         // If ADC value is high_threshold -> lED & high buzzer
-        if (curr_val >= AWD_high_threshold){
+        if (curr_val >= AWD_high_threshold)
+        {
 
         // Trigger external LED and Buzzer
         LED_Red();
         Buzzer_Fast();
+
         }
 
         // if ADC value is low_threshold -> LED & low buzzer
         else if (curr_val <= AWD_low_threshold)
         {
+        
+        // Trigger external LED and Buzzer
         LED_Blue();
         Buzzer_Slow();
+
         }
 
     // Store read value in array
@@ -189,21 +194,31 @@ void ADC_Watchdog_Init(){
     
 }
 
-//(TIM6 -> 16 bit periodic ADC sampling)
+// (TIM6 -> 16 bit periodic ADC sampling)
 void TIM6_Init(){
 
-    // Enable TIM6
+    // Enable TIM6 peripheral clock
     RCC->APB1ENR1 |= RCC_APB1ENR1_TIM6EN;
+    
+    // Assign TIM6 to be clock source for ADC1?
 
-    // Set TIM6 sampling rate
-    // Assign TIM6 to monitor channel 5?
 
 }
 
 // Set up TIM6 interrupt Handler
-void TIM6_IRQHandler(){
-    // Set up timer for periodic interrupts
-    // After end of timer, read ADC value
+void TIM6_DAC_IRQHandler(){
+
+    // While interrupt flag pending (UIF ==1)
+    if (TIM6->SR == TIM_SR_UIF){
+        // generate interrupt event --> ADC
+
+        // Clear update flag
+        TIM6->SR &= ~TIM_SR_UIF;
+
+        // Re-initialize timer and update registers
+        TIM6->EGR |= TIM_EGR_UG;
+        TIM6->CR1 |= TIM_CR1_CEN;
+    }
 }
 
 
